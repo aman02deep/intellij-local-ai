@@ -1,0 +1,86 @@
+<idea-plugin>
+    <!-- Version will be auto-patched from gradle.properties: pluginVersion=0.1.0 -->
+    <id>com.github.localai</id>
+    <name>Local AI</name>
+    <vendor>localai</vendor>
+
+    <description><![CDATA[
+        Run LLMs entirely locally using llama.cpp — no cloud, no subscriptions.
+        Designed for hardware-constrained environments (16 GB RAM) running Java/AEM workloads.
+        Features: chat, inline autocomplete (FIM), code actions, and project-aware RAG indexing.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Settings -->
+        <applicationConfigurable
+                parentId="tools"
+                instance="com.github.localai.settings.SettingsConfigurable"
+                id="com.github.localai.settings.SettingsConfigurable"
+                displayName="Local AI"/>
+
+        <applicationService
+                serviceImplementation="com.github.localai.settings.PluginSettings"/>
+
+        <!-- Tool Window -->
+        <toolWindow
+                id="Local AI"
+                anchor="right"
+                factoryClass="com.github.localai.ui.ChatToolWindowFactory"
+                icon="/icons/localai.svg"/>
+
+        <!-- Notification group for crash alerts and lifecycle events -->
+        <notificationGroup
+                id="Local AI Notifications"
+                displayType="BALLOON"
+                key="notification.group.localai"/>
+
+        <!-- Status bar Kill Switch widget -->
+        <statusBarWidgetFactory
+                id="LocalAI.KillSwitch"
+                implementation="com.github.localai.ui.KillSwitchWidgetFactory"
+                order="last"/>
+
+        <!-- Autocomplete toggle widget (Phase 2) -->
+        <statusBarWidgetFactory
+                id="LocalAI.AutocompleteToggle"
+                implementation="com.github.localai.editor.AutocompleteToggleWidgetFactory"
+                order="last"/>
+
+        <!-- FIM inline completion provider (Phase 2) -->
+        <inline.completion.provider
+                implementation="com.github.localai.editor.AutocompleteProvider"
+                id="LocalAI.Autocomplete"/>
+    </extensions>
+
+    <actions>
+        <!-- Editor right-click group (Phase 2) -->
+        <group id="LocalAI.EditorGroup" text="Local AI" popup="true">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <action id="LocalAI.ExplainCode"
+                    class="com.github.localai.editor.ExplainCodeAction"
+                    text="Explain with Local AI"/>
+            <action id="LocalAI.GenerateJavadoc"
+                    class="com.github.localai.editor.GenerateJavadocAction"
+                    text="Generate Javadoc with Local AI"/>
+            <action id="LocalAI.RefactorCode"
+                    class="com.github.localai.editor.RefactorCodeAction"
+                    text="Refactor with Local AI"/>
+        </group>
+
+        <!-- Tools menu actions (Phase 3 + 4) -->
+        <group id="LocalAI.ToolsGroup" text="Local AI" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="LocalAI.SyncProjectContext"
+                    class="com.github.localai.rag.SyncProjectContextAction"
+                    text="Sync Project Context"
+                    description="Index project source files for context-aware RAG retrieval"/>
+            <action id="LocalAI.InitSkillFile"
+                    class="com.github.localai.skills.InitSkillFileAction"
+                    text="Initialize Skill File"
+                    description="Create a .localai-skills project rules file and open it for editing"/>
+        </group>
+    </actions>
+</idea-plugin>

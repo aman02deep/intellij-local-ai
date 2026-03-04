@@ -1,0 +1,28 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Gradle
+.gradle/
+build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Models (large .gguf files should never be committed)
+*.gguf
+*.gguf.part
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
